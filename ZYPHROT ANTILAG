@@ -1,0 +1,150 @@
+-- generated with Zyphrot HUB | Flashing Edition
+
+local CoreGui = game:GetService("CoreGui")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local localPlayer = Players.LocalPlayer
+
+-- GUI Setup
+local zyphrotHubSystem = Instance.new("ScreenGui")
+zyphrotHubSystem.Name = "ZyphrotHubSystem"
+zyphrotHubSystem.ResetOnSpawn = false
+zyphrotHubSystem.Parent = CoreGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 160, 0, 260) 
+frame.Position = UDim2.new(0.5, -80, 0.3, 0)
+frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = zyphrotHubSystem
+
+local uICorner = Instance.new("UICorner", frame)
+uICorner.CornerRadius = UDim.new(0, 10)
+
+local uIStroke = Instance.new("UIStroke", frame)
+uIStroke.Thickness = 2
+uIStroke.Color = Color3.fromRGB(0, 255, 0) -- Starts Green
+
+local textLabel = Instance.new("TextLabel")
+textLabel.Size = UDim2.new(1, 0, 0, 35)
+textLabel.Position = UDim2.new(0, 0, 0, 2)
+textLabel.BackgroundTransparency = 1
+textLabel.Text = "ZYPHROT HUB"
+textLabel.TextColor3 = Color3.fromRGB(0, 255, 120)
+textLabel.TextSize = 14
+textLabel.Font = Enum.Font.LuckiestGuy
+textLabel.Parent = frame
+
+-- Rainbow/Flashing Logic (Green to Blue)
+local function UpdateColors()
+    local t = tick()
+    -- Create a sine wave that cycles between 0 and 1
+    local lerpFactor = (math.sin(t * 3) + 1) / 2 
+    local green = Color3.fromRGB(0, 255, 100)
+    local blue = Color3.fromRGB(0, 100, 255)
+    local currentColor = green:Lerp(blue, lerpFactor)
+    
+    uIStroke.Color = currentColor
+    textLabel.TextColor3 = currentColor
+    
+    -- Update buttons if they are toggled ON
+    for _, btn in pairs(frame:GetChildren()) do
+        if btn:IsA("TextButton") and string.find(btn.Text, "ON") then
+            btn.BackgroundColor3 = currentColor
+            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        elseif btn:IsA("TextButton") then
+            btn.TextColor3 = currentColor
+        end
+    end
+end
+
+RunService.RenderStepped:Connect(UpdateColors)
+
+-- Helper function to create buttons
+local function createButton(name, pos, text)
+    local btn = Instance.new("TextButton")
+    btn.Name = name
+    btn.Size = UDim2.new(0.85, 0, 0, 28)
+    btn.Position = pos
+    btn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    btn.Text = text .. ": OFF"
+    btn.TextColor3 = Color3.fromRGB(0, 255, 0)
+    btn.Font = Enum.Font.LuckiestGuy
+    btn.TextSize = 12
+    btn.Parent = frame
+    local corner = Instance.new("UICorner", btn)
+    corner.CornerRadius = UDim.new(0, 6)
+    return btn
+end
+
+-- ============= FEATURES =============
+
+-- 1. ANTI LAG
+local AntiLagBtn = createButton("AntiLag", UDim2.new(0.075, 0, 0.16, 0), "ANTI LAG")
+local AntiLagEnabled = false
+AntiLagBtn.MouseButton1Click:Connect(function()
+    AntiLagEnabled = not AntiLagEnabled
+    AntiLagBtn.Text = AntiLagEnabled and "ANTI LAG: ON" or "ANTI LAG: OFF"
+    if AntiLagEnabled then
+        for _, v in pairs(game:GetDescendants()) do
+            if v:IsA("BasePart") then v.Material = Enum.Material.SmoothPlastic end
+            if v:IsA("Decal") then v.Transparency = 1 end
+        end
+    end
+end)
+
+-- 2. FPS BOOSTER
+local FPSBoosterBtn = createButton("FPSBooster", UDim2.new(0.075, 0, 0.31, 0), "FPS BOOSTER")
+local BoosterEnabled = false
+FPSBoosterBtn.MouseButton1Click:Connect(function()
+    BoosterEnabled = not BoosterEnabled
+    FPSBoosterBtn.Text = BoosterEnabled and "FPS BOOSTER: ON" or "FPS BOOSTER: OFF"
+    if BoosterEnabled then
+        settings().Rendering.QualityLevel = 1
+    else
+        settings().Rendering.QualityLevel = 0
+    end
+end)
+
+-- 3. FOV
+local FOVBtn = createButton("FOV", UDim2.new(0.075, 0, 0.46, 0), "FOV")
+local FOVEnabled = false
+FOVBtn.MouseButton1Click:Connect(function()
+    FOVEnabled = not FOVEnabled
+    workspace.CurrentCamera.FieldOfView = FOVEnabled and 100 or 70
+    FOVBtn.Text = FOVEnabled and "FOV: ON" or "FOV: OFF"
+end)
+
+-- 4. GALAXY MODE
+local GalaxyBtn = createButton("Galaxy", UDim2.new(0.075, 0, 0.61, 0), "GALAXY")
+local GalaxyEnabled = false
+GalaxyBtn.MouseButton1Click:Connect(function()
+    GalaxyEnabled = not GalaxyEnabled
+    Lighting.ClockTime = GalaxyEnabled and 0 or 12
+    GalaxyBtn.Text = GalaxyEnabled and "GALAXY: ON" or "GALAXY: OFF"
+end)
+
+-- 5. ANTI FLING
+local AntiFlingBtn = createButton("AntiFling", UDim2.new(0.075, 0, 0.76, 0), "ANTI-FLING")
+local AFEnabled = false
+local AFConn
+AntiFlingBtn.MouseButton1Click:Connect(function()
+    AFEnabled = not AFEnabled
+    AntiFlingBtn.Text = AFEnabled and "ANTI-FLING: ON" or "ANTI-FLING: OFF"
+    if AFEnabled then
+        AFConn = RunService.Stepped:Connect(function()
+            for _, p in ipairs(Players:GetPlayers()) do
+                if p ~= localPlayer and p.Character then
+                    for _, v in ipairs(p.Character:GetDescendants()) do
+                        if v:IsA("BasePart") then v.CanCollide = false end
+                    end
+                end
+            end
+        end)
+    else
+        if AFConn then AFConn:Disconnect() end
+    end
+end)
